@@ -31,4 +31,8 @@ tar xvf domux_conf.tar.xz
 vi conf/bblayers.conf # パスを直す。
 
 bitbake core-image-minimal
+
+https://raw.githubusercontent.com/soburi/meta-local/refs/heads/domux/qemu.sh
+bash qemu.sh
+
 ```
