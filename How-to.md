@@ -18,6 +18,7 @@ bitbake core-image-minimal
 
 # domu
 
+```
 mkdir domux
 cd domux
 git clone git://git.yoctoproject.org/poky -b walnascar
@@ -32,3 +33,4 @@ tar xvf domux_conf.tar.xz
 vi conf/bblayers.conf # パスを直す。
 
 bitbake core-image-minimal
+```
