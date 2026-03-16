@@ -1,4 +1,4 @@
-# domu
+# domuのビルド
 
 ```
 mkdir domux
@@ -17,7 +17,7 @@ bitbake core-image-minimal
 ```
 
 
-# dom0 
+# dom0 のビルド
 
 ```
 mkdir dom0x
@@ -37,41 +37,54 @@ wget https://raw.githubusercontent.com/soburi/meta-local/refs/heads/domux/qemu.s
 bash qemu.sh
 ```
 
-# transfer domu image
+# zephyrのビルド
 
 ```
-# 別のコンソールを開いて
+# 設定 -> https://docs.zephyrproject.org/latest/develop/getting_started/index.html#getting-started
 
+cd zephyrproject/zephyr
+git remote add tarosaitama  https://github.com/TaroSaitama/zephyr 
+git checkout vhost-virtio-gpio-sample
+west update
+west build -p -b xenvm/xenvm/gicv3 samples/drivers/virtualization/vhost/
+```
+
+# imageの転送
+
+```
+cd 
 scp -P 2222 domux/poky/build/tmp/deploy/images/qemuarm64/Image root@localhost:/home/root
 scp -P 2222 domux/poky/build/tmp/deploy/images/qemuarm64/core-image-minimal-qemuarm64.rootfs.ext4 root@localhost:/home/root
+scp -P 2222 build/zephyr/zephyr.bin root@localhost:/home/root
 ```
 
-```
-# QEMUのDom0上で
+# ファイルの作成
 
-mkdir yocto
-mv Image yocto
-mv core-image-minimal-qemuarm64.rootfs.ext4 yocto
-echo 'name = "yocto-guest"
+## yocto.conf
+```
+name = "yocto"
+kernel = "Image"
 memory = 128
 vcpus = 1
 
-kernel = "/home/root/yocto/Image"
-
-disk = [
-    "/home/root/yocto/core-image-minimal-qemuarm64.rootfs.ext4,raw,xvda,rw"
-]
-
-cmdline = "root=/dev/xvda rw rootwait console=hvc0"' > yocto/yocto.conf
+extra = "console=hvc0 root=/dev/xvda rw"
+disk = [ "file:/home/root/yocto/core-image-minimal-qemuarm64.rootfs.ext4,xvda,w" ]
+virtio = [ "type=virtio,device29,transport=mmio,backend=domd" ]
 ```
 
-
-
-
-
+## domd.conf
 
 ```
-# yocto.sh
+kernel="zephyr.bin"
+type="pvh"
+memory = 32
+vcpus = 1
+name = "domd"
+```
+
+## yocto.sh
+
+```
 set -x
 
 xl destroy domd
@@ -82,13 +95,7 @@ xl unpause domd
 socat -d -d  OPEN:/dev/vport0p1,nonblock,ignoreeof EXEC:"xl console domd",pty
 ```
 
-```
-# domd.conf
-kernel="domd/zephyr/zephyr.bin"
-type="pvh"
-memory = 32
-vcpus = 1
-name = "domd"
-```
+## 起動
 
-
+- yocto.sh の実行で起動する。
+- wsl 上から /dev/pts/? でzephyrのコンソールにつながる。 (xenの起動ログでパスを調べる）
