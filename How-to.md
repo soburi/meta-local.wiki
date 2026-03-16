@@ -70,8 +70,25 @@ cmdline = "root=/dev/xvda rw rootwait console=hvc0"' > yocto/yocto.conf
 
 
 
+```
+# yocto.sh
+set -x
 
+xl destroy domd
+xl destroy yocto
+xl create -p domd.conf
+xl create -p yocto.conf
+xl unpause domd
+socat -d -d  OPEN:/dev/vport0p1,nonblock,ignoreeof EXEC:"xl console domd",pty
+```
 
-
+```
+# domd.conf
+kernel="domd/zephyr/zephyr.bin"
+type="pvh"
+memory = 32
+vcpus = 1
+name = "domd"
+```
 
 
