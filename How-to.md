@@ -42,7 +42,36 @@ bash qemu.sh
 ```
 # 別のコンソールを開いて
 
-cd domux/poky/build/tmp/deploy/images/qemuarm64
-scp -P 2222 
+scp -P 2222 domux/poky/build/tmp/deploy/images/qemuarm64/Image root@localhost:/home/root
+scp -P 2222 domux/poky/build/tmp/deploy/images/qemuarm64/core-image-minimal-qemuarm64.rootfs.ext4 root@localhost:/home/root
+```
+
+```
+# QEMUのDom0上で
+
+mkdir yocto
+mv Image yocto
+mv core-image-minimal-qemuarm64.rootfs.ext4 yocto
+echo 'name = "yocto-guest"
+memory = 128
+vcpus = 1
+
+kernel = "/home/root/yocto/Image"
+
+disk = [
+    "/home/root/yocto/core-image-minimal-qemuarm64.rootfs.ext4,raw,xvda,rw"
+]
+
+cmdline = "root=/dev/xvda rw rootwait console=hvc0"' > yocto/yocto.conf
+```
+
+
+
+
+
+
+
+
+
 
 
