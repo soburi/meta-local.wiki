@@ -9,7 +9,8 @@ git clone https://github.com/openembedded/meta-openembedded -b walnascar
 git clone git://git.yoctoproject.org/meta-virtualization -b walnascar
 git clone https://github.com/soburi/meta-local -b domux
 . poky/oe-init-build-env # buildに移動する
-wget https://github.com/soburi/meta-local/releases/download/domux-0.0.1/domux_conf.tar.xz
+# 古い情報 wget https://github.com/soburi/meta-local/releases/download/domux-0.0.1/domux_conf.tar.xz 
+wget https://github.com/soburi/meta-local/releases/download/domux-0.0.1/domux_conf2.tar.xz
 tar xvf domux_conf.tar.xz
 vi conf/bblayers.conf # パスを直す。
 
